@@ -37,21 +37,22 @@ export class QuickHRNotConfiguredError extends Error {
   }
 }
 
-function assertConfigured(): asserts BASE_URL is string {
+function getConfig(): { baseUrl: string; token: string } {
   if (!BASE_URL || !API_TOKEN) {
     throw new QuickHRNotConfiguredError();
   }
+  return { baseUrl: BASE_URL, token: API_TOKEN };
 }
 
 async function quickhrFetch(path: string) {
-  assertConfigured();
+  const { baseUrl, token } = getConfig();
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(`${baseUrl}${path}`, {
     method: "GET",
     headers: {
       // TODO: swap for QuickHR's actual auth header format if different
-      // (e.g. "X-API-Key": API_TOKEN as string).
-      Authorization: `Bearer ${API_TOKEN}`,
+      // (e.g. "X-API-Key": token).
+      Authorization: `Bearer ${token}`,
       Accept: "application/json",
     },
     cache: "no-store",
